@@ -14,6 +14,23 @@ python -m pip install -r requirements.txt
 
 The data loader expects `M5 Datasets/sales_train_evaluation.csv`, `calendar.csv`, and `sell_prices.csv`.
 
+
+## Run The Standalone Notebook
+
+`M5_Forecasting_Standalone.ipynb` contains its own data, model, scoring, and training definitions. It does not import the project Python files, but it does need the three M5 CSV files and a Python environment with NumPy, Pandas, Matplotlib, tqdm, IPython, and PyTorch. Use a CUDA-enabled PyTorch environment for full-M5 GPU training.
+
+1. Place `M5 Datasets` beside the notebook or in an ancestor directory, then open the notebook and select the intended Python kernel.
+2. In **Setup and Run Controls**, choose `STORE_SCOPE` (`"CA_1"` or `"ALL"`), `LOOKBACK`, `HORIZON`, `EPOCHS`, `STEPS_PER_EPOCH`, `SEED`, and `LAMBDAS`. Set `RUN_M1`, `RUN_M2`, and `RUN_M3` to `True` only for the stages you want to train. A full-M5 neural run needs a CUDA GPU in this notebook and can run out of GPU memory, especially for longer lookbacks.
+3. Run **Setup and Run Controls**, **All Data, Model, Metric, and Training Definitions**, and **Load Data and Check the Hierarchy** in order. Run EDA if needed, then run M0 and the enabled model sections. Each completed scored split is appended immediately to the run's `metrics.csv`.
+4. After M3 completes, run **M4: Bottom-Up Reconciliation and Final Artifacts** to score M3 and M4 on test and display the run summary. M3 candidates are scored on validation, and the M5-style WRMSSE selects the candidate.
+
+The setup cell prints the run and assessment paths. It normally creates a new run folder; to add rows to an existing run, set `RESUME_OUTPUT_DIR` to that existing folder before running setup. If you change the lookback or horizon, rerun setup, definitions, and data loading before training. Save any results that exist only in the kernel before restarting it.
+
+For a quick check after running M0:
+
+```python
+display(M0_METRICS[["model", "split", "wrmsse_proxy", "wrmsse_m5_style", "m5_forecast_start_day", "nce"]])
+```
 ## Run With Python Files
 
 Run the full M0-M4 experiment:
@@ -51,23 +68,6 @@ python -m m5_forecasting.experiment --baseline-only
 ```
 
 The neural run samples rolling training origins on demand and trains over the selected hierarchy. By default it uses 16 epochs and 32 windows per epoch. M3 evaluates λ ∈ {0, 0.01, 0.1, 1.0} using the same seed and sampled windows for each candidate, then chooses λ using validation M5-style WRMSSE. Within each fit, the checkpoint is still selected by validation normalized MSE. The `--m3-only` option skips standalone M1/M2 fits and the M1 overfit check. M4 applies bottom-up reconciliation to the selected M3 forecasts. Set `--device cpu` or `--device cuda` to override automatic device selection; `auto` uses CUDA when available and otherwise CPU.
-
-## Run The Standalone Notebook
-
-`M5_Forecasting_Standalone.ipynb` contains its own data, model, scoring, and training definitions. It does not import the project Python files, but it does need the three M5 CSV files and a Python environment with NumPy, Pandas, Matplotlib, tqdm, IPython, and PyTorch. Use a CUDA-enabled PyTorch environment for full-M5 GPU training.
-
-1. Place `M5 Datasets` beside the notebook or in an ancestor directory, then open the notebook and select the intended Python kernel.
-2. In **Setup and Run Controls**, choose `STORE_SCOPE` (`"CA_1"` or `"ALL"`), `LOOKBACK`, `HORIZON`, `EPOCHS`, `STEPS_PER_EPOCH`, `SEED`, and `LAMBDAS`. Set `RUN_M1`, `RUN_M2`, and `RUN_M3` to `True` only for the stages you want to train. A full-M5 neural run needs a CUDA GPU in this notebook and can run out of GPU memory, especially for longer lookbacks.
-3. Run **Setup and Run Controls**, **All Data, Model, Metric, and Training Definitions**, and **Load Data and Check the Hierarchy** in order. Run EDA if needed, then run M0 and the enabled model sections. Each completed scored split is appended immediately to the run's `metrics.csv`.
-4. After M3 completes, run **M4: Bottom-Up Reconciliation and Final Artifacts** to score M3 and M4 on test and display the run summary. M3 candidates are scored on validation, and the M5-style WRMSSE selects the candidate.
-
-The setup cell prints the run and assessment paths. It normally creates a new run folder; to add rows to an existing run, set `RESUME_OUTPUT_DIR` to that existing folder before running setup. If you change the lookback or horizon, rerun setup, definitions, and data loading before training. Save any results that exist only in the kernel before restarting it.
-
-For a quick check after running M0:
-
-```python
-display(M0_METRICS[["model", "split", "wrmsse_proxy", "wrmsse_m5_style", "m5_forecast_start_day", "nce"]])
-```
 
 ## Experiment Design
 
