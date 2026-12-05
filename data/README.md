@@ -1,0 +1,1 @@
+Download the M5 CSV files from the competition link in the project README and place them in this directory. The CSV data files are not tracked in Git.
