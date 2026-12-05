@@ -4,7 +4,7 @@ This project forecasts daily Walmart product sales over a 28-day horizon and eva
 
 ## Data and Setup
 
-Download the files from the [M5 Forecasting Accuracy competition](https://www.kaggle.com/competitions/m5-forecasting-accuracy/data) after accepting its rules. Create a `data/` folder in the project root and extract all downloaded CSV files into it. The Python CLI requires `sales_train_evaluation.csv`, `calendar.csv`, and `sell_prices.csv`; the remaining competition CSVs may stay in `data/`.
+Download the files from the [M5 Forecasting Accuracy competition](https://www.kaggle.com/competitions/m5-forecasting-accuracy/data) after accepting its rules. Create an `M5 Datasets/` folder in the project root and extract all downloaded CSV files into it. The code requires `sales_train_evaluation.csv`, `calendar.csv`, and `sell_prices.csv`; the remaining competition CSVs may stay in the folder.
 
 For Python 3.10 or newer, install dependencies with:
 
@@ -16,7 +16,7 @@ python -m pip install -r requirements.txt
 
 ## Run the Jupyter Notebook
 
-Open `M5_Forecasting_Standalone.ipynb` and select an environment with NumPy, Pandas, Matplotlib, tqdm, IPython, and PyTorch. Use a CUDA-enabled PyTorch environment for full-M5 neural training. The notebook currently looks for `M5 Datasets/`, so copy the required CSVs there or rename `data/` to `M5 Datasets/` before running it.
+Open `M5_Forecasting_Standalone.ipynb` and select an environment with NumPy, Pandas, Matplotlib, tqdm, IPython, and PyTorch. Use a CUDA-enabled PyTorch environment for full-M5 neural training.
 
 1. Run the setup, definitions, and data-loading cells in order.
 2. Set `STORE_SCOPE` to `"CA_1"` or `"ALL"`; adjust `LOOKBACK`, `HORIZON`, `EPOCHS`, `STEPS_PER_EPOCH`, and `LAMBDAS` as needed.
@@ -29,7 +29,7 @@ The notebook saves metrics and checkpoints as it runs. Set `RESUME_OUTPUT_DIR` t
 Run the M3 lambda sweep and M4 reconciliation over the full hierarchy:
 
 ```powershell
-python -m m5_forecasting.experiment --data-dir data --output-dir "results/full_m5_lambda_sweep" --store ALL --m3-only --lambdas 3.5 3.75 4 4.25 4.5 --epochs 16 --steps-per-epoch 32 --seed 230 --device cuda
+python -m m5_forecasting.experiment --data-dir "M5 Datasets" --output-dir "results/full_m5_lambda_sweep" --store ALL --m3-only --lambdas 3.5 3.75 4 4.25 4.5 --epochs 16 --steps-per-epoch 32 --seed 230 --device cuda
 ```
 
 For a complete M0-M4 run, omit `--m3-only`. Use `--store CA_1` for the smaller single-store scope. See `python -m m5_forecasting.experiment --help` for all options.
